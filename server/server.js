@@ -25,7 +25,13 @@ app.get('*', (req, res) => {
 
 // Start server after DB connection
 connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`✓ Server running at http://localhost:${PORT}`);
-  });
+  // Only listen on a port if we are not in a Vercel serverless environment
+  if (!process.env.VERCEL) {
+    app.listen(PORT, () => {
+      console.log(`✓ Server running at http://localhost:${PORT}`);
+    });
+  }
 });
+
+// Export the Express API for Vercel
+module.exports = app;
