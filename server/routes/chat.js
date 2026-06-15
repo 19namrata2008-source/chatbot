@@ -2,12 +2,14 @@ const express = require('express');
 const { v4: uuidv4 } = require('uuid');
 const Conversation = require('../models/Conversation');
 const { generateResponse } = require('../services/gemini');
-const { getConnectionStatus } = require('../config/db');
+const { connectDB, getConnectionStatus } = require('../config/db');
 
 const router = express.Router();
 
 // Check DB connection before all routes
-router.use((req, res, next) => {
+router.use(async (req, res, next) => {
+  await connectDB();
+  
   if (!getConnectionStatus()) {
     return res.status(503).json({
       error: 'Database is not connected. Please check MongoDB Atlas configuration.'
